@@ -1,0 +1,45 @@
+Terminus
+iPhone15,2 / 24B119
+
+Tap RUN TESTS to initialize and verify kernel I/O.
+started: 2026-12-27 23:46:35 -0500
+== RC ROOTTEST (RECOVERABLE) ==
+SESSION_START id=29490D0B-FA8D-49CE-8071-A777829066E8
+TARGET iphone15,2-24B119
+HWX_LAYOUT generic_read promoted=0x4798,0x48cc common=0x5608,0x573c symbol=80 common_index=17 capacity=32 source_run=7
+HWX_LAYOUT zero maps=0x5608/0x573c
+templates verified (read/write_max/write_exact/zero64) hwx_subtype=6
+KASLR CACHE MISS
+KASLR KERNELCACHE using bundled exact-build image path=/private/var/containers/Bundle/Application/52E1039A-8E1B-40DA-AB77-B25869FD6543/Terminus.app/kernelcache.iphone15,2-24B119
+KASLR DISCLOSURE starting (profile=iphone15,2-24B119, timeout=60s)
+KASLR DISCLOSURE [*] iOS 27.2 (24B119), uid 501
+KASLR DISCLOSURE [*] kernelcache /private/var/containers/Bundle/Application/52E1039A-8E1B-40DA-AB77-B25869FD6543/Terminus.app/kernelcache.iphone15,2-24B119
+KASLR DISCLOSURE com.apple.kernel BF54DCA7-2727-3158-BA26-0AADDD2788DE (kern.uuid), 725256 candidate return addresses
+KASLR DISCLOSURE [1] LZFSE stream: one "bvxn" block for 698 bytes, last 22 bytes dropped -> 42 bytes
+KASLR DISCLOSURE [2] /var/mobile/Containers/Data/Application/E4150F7E-4559-4B30-9C71-DCD70AE04529/Documents/lzfse_short_block.790: uncompressed_size=65536, type 11, UF_COMPRESSED, mapped shared
+KASLR DISCLOSURE [*] tick source: getloadavg
+KASLR DISCLOSURE [*] memory: 5663 MB RAM, 3998 MB available to this app before jetsam
+KASLR DISCLOSURE [*] groom: 1.37s: 800 stacks parked for 9 ms, 3616 MB held
+KASLR DISCLOSURE 2.0s  11239 reads  42108 pages  0 with a frame chain  best 0x0, 0 votes to 0  (1 ticks, 1 parks)
+KASLR DISCLOSURE 2.7s  18694 reads  70007 pages  18 with a frame chain  best 0x3add0000, 57 votes to 12  (1 ticks, 1 parks)
+KASLR DISCLOSURE [+] KASLR slide          0x3add0000
+KASLR DISCLOSURE kernel load address  0xfffffff041ddc000 (com.apple.kernel)
+KASLR DISCLOSURE result=0 total_ms=3071 reason=slide recovered
+KASLR CACHE STORE PASS path=/var/mobile/Containers/Data/Application/E4150F7E-4559-4B30-9C71-DCD70AE04529/Documents/krw-slide-cache.plist
+KASLR RESOLVED slide=0x000000003add0000 base=0xfffffff041ddc000; continuing into KRW setup
+KRW POINTERS static=0xfffffff00700c000 slide=0x000000003add0000 base=0xfffffff041ddc000 top=0xfffffff045cc0000 trace_ring=0xfffffff045c7ebe0 scratch=0xfffffff045b85000
+EXACT_SCRATCH SKIP route=h12_zero_max transient_target_zero=1
+KASLR PASS slide=0x000000003add0000 base=0xfffffff041ddc000 scratch=0xfffffff045b85000 qos=21 exact_store=ready fixed_copyout_relay=ready
+KRW_API INIT ready slide=0x000000003add0000 base=0xfffffff041ddc000 capabilities=0xbff elapsed_ms=3190
+write64_max begin target=0xfffffff045ab8118 value=0xffffffffffffffff
+write64_max issued target=0xfffffff045ab8118 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=168
+write64_max begin target=0xfffffff045ab8120 value=0x0000000000000100
+write64_max issued target=0xfffffff045ab8120 value=0x0000000000000100 transport=post-store-reject elapsed_ms=60
+zero64 begin target=0xfffffff045ab8130
+zero64 issued target=0xfffffff045ab8130 transport=post-store-reject elapsed_ms=54
+write64_max begin target=0xfffffff045ab8130 value=0xfffffff045ab81e0
+write64_max issued target=0xfffffff045ab8130 value=0xfffffff045ab81e0 transport=post-store-reject elapsed_ms=32
+bootstrap_write64 composed disposable=0xfffffff045ab8130 value=0xfffffff045ab81e0
+KBULK ACK_READY control=0xfffffff045ab8118 data=0xfffffff045b457f0 observes=0xfffffff045ab81e0 base=1 flavor=5 count=12
+write64_max begin target=0xfffffff045ab81e0 value=0xffffffffffffffff
+write64_max issued target=0xfffffff045ab81e0 value=0xffffffffffffffff transport=post-store-reject elapsed_ms=25

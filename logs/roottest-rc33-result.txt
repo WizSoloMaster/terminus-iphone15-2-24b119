@@ -1,0 +1,5 @@
+== RC ROOTTEST (RECOVERABLE) ==
+read mode: acknowledged bulk cache
+roottest: PASS (0)
+bulk read session: closed
+roottest PASS

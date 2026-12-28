@@ -1,0 +1,74 @@
+== RC ROOTTEST begin ==
+[main] calling roottest
+[rc] roottest start
+[rc] proc_self: kernproc slot=0xfffffff042a3f380
+[rc] proc_self: kernproc raw=0xffffffdf0398e3c0
+[rc] roottest: candidate watchdogd      proc=0xffffffdf016f00e0 pid=66 task=0xffffffdf016f0848 threads=3
+[rc] roottest: skip thread[0]=0xffffffe0cee912a0 ast=0x20 (pending ast, likely transient)
+[rc] roottest: try thread[1]=0xffffffe0cee40380 tro=0xffffffdcea011bb0 ast=0 (attempt 1)
+[rc] proc_self: kernproc slot=0xfffffff042a3f380
+[rc] proc_self: kernproc raw=0xffffffdf0398e3c0
+[rc] proc_self: kernproc=0xffffffdf0398e3c0
+[rc] proc_self: kernproc pid ok=1 pid=0
+[rc] proc_self: step 0 prev=0xffffffdf03988f00 pid=1
+[rc] proc_self: step 32 prev=0xffffffdf0396c780 pid=50
+[rc] proc_self: step 64 prev=0xffffffdf016cc780 pid=171
+[rc] proc_self: step 96 prev=0xffffffdf007a15a0 pid=345
+[rc] proc_self: found self=0xffffffdf002555a0 at step 116
+[rc] astcarrier: q=0x6003000000 r=0 back=0x106003000000
+[rc] install: dummy=0xffffffe0ce6d1a30 tro=0xffffffdcea01d328 self=0xffffffe0cdaca1c0 ctid=891276 mutex=0 tail=0
+[rc] install: call thread=0xffffffe0cf05d2a0 (stack read post-block)
+[rc] install: block write r=0 mutex=0xd998c
+[rc] exception type=1 code=0x101,0x1 pc=0x1 lr=0x18f20b01c sp=0x16fce6fd0 x0=0 flags=0x1
+[rc] install: bootstrap set=0 resume=0 fault=1 pc=0x1 sp=0x16fce6fd0
+[rc] wait exception kr=0x10004003 ((ipc/rcv) timed out)
+[rc] install: post-reply fault=0 pc=0 lr=0
+[rc] install: kstackptr raw=0xaf924be898f4bf30 unp=0xffffffe898f4bf30 off=0x3f30
+[rc] install: saved fp=0xffffffe898f4b950 sp=0xffffffe898f4b8c0 slide=0x3add0000 wantLr=0xfffffff044fca83c
+[rc] install: frame 0 fp=0xffffffe898f4b950 lr=0xfffffff044ff3abc
+[rc] install: frame 2 fp=0xffffffe898f4ba30 lr=0xfffffff044fca83c
+[rc] install: iter 0 kstack=0xffffffe898f4bf30 x27=0xffffffe0cf1f69f8 slot=0xffffffe898f4b9e8 spill=0xffffffdcea01d328
+[rc] install: patch slot=0xffffffe898f4b9e8 old=0xffffffdcea01d328 new=0xffffffdcea011bb0
+[rc] install: x27 canary r=0
+[rc] install: x27 exact r=0
+[rc] install: slot after patch=0xffffffdcea011bb0
+[rc] install: patched=1
+[rc] install: release r=0 now=0x40000000 kick=0
+[rc] install: slot after kick=0
+[rc] install: actions ptr=0xffffffdd39b26c00 installed=1
+[rc] session: task=0xffffffdf016f0848 tro_task@0x28=0xffffffdf016f0848 actions=0xffffffdd39b26c00
+[rc] session: action[1] port=0xffffffe0cdfdff70 flavor=6 behavior=0x80000002 priv=0 hard=0
+[rc] session: action[12] port=0xffffffe0cdfdff70 flavor=6 behavior=0x80000002 priv=0 hard=0
+[rc] jop: thread=0xffffffe0cee40380 flags=0x2 pad=0
+[rc] jop: kmax r=0 flags_now=0x3 pad_now=0x1 ok=1
+[rc] guard: task exc_guard=0x99 q=0x9900000000
+[rc] guard: info w=0/0/0 reason=23 type=12 code=0x2010000000004141 sub=0
+[rc] guard: ast=0x1000 r=0 cpu=0 active=0 pend=0 kicked=0 code=0x2010000000004141
+[rc] exception type=12 code=0x2010000000004141,0 pc=0x24b213c68 lr=0x1bdc3f8f8 sp=0x16b1cae90 x0=0x31 flags=0x1
+[rc] session: ready (guard held), original pc=0x24b213c68 sp=0x16b1cae90
+[rc] roottest: session up on thread[1]
+[rc] tss: options 0x8020 zero r=0 -> 0 max r=0 -> 0x100000020 want=0x20 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x401 sp=0x16b1cae90 x0=0x42 flags=0x1
+[rc] call: fn=0x24b21915c ret=0x42 pc=0x401
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x401 sp=0x16b1cae90 x0=0 flags=0x1
+[rc] call: fn=0x24b219ee8 ret=0 pc=0x401
+[rc] roottest: watchdogd remote pid=66 uid=0
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x401 sp=0x16b1cae90 x0=0x7a48c5db00 flags=0x1
+[rc] call: fn=0x18f21d938 ret=0x7a48c5db00 pc=0x401
+[rc] roottest: watchdogd buf=0x7a48c5db00
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x8149080000000401 sp=0x16b1cae90 x0=0 flags=0x1
+[rc] call: fn=0x19b06d304 ret=0 pc=0x401
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x8149080000000401 sp=0x16b1cae90 x0=0x3 flags=0x1
+[rc] call: fn=0x24b219758 ret=0x3 pc=0x401
+[rc] roottest: open(/private/var/root, O_RDONLY) -> fd=3
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] exception type=1 code=0x101,0x401 pc=0x401 lr=0x401 sp=0x16b1cae90 x0=0 flags=0x1
+[rc] call: fn=0x24b2142d8 ret=0 pc=0x401
+[rc] tss: options 0x100008022 zero r=0 -> 0 max r=0 -> 0x100000022 want=0x22 ok=1
+[rc] session: restored pc=0x24b213c68 flags=0x1
+[rc] roottest done root=1 opened=1
+[summary] roottest=0
