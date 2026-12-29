@@ -6,8 +6,10 @@ its process (uid 0, its sandbox), and puts the thread back untouched — using
 only the kernel read/write primitive and one exception port of the demo's own
 process.
 
-Verified on iPhone15,2 / iOS 27.2 (`24B119`), 2026-12-27, against `watchdogd`
-(pid 66, uid 0):
+Verified on iPhone15,2 / iOS 27.2 (`24B119`): first against `watchdogd`
+(pid 66, uid 0), 2026-12-27; then against **launchd (pid 1, uid 0)** on
+2026-12-28/29 with the uid-0 file channel in
+[root-file-access.md](root-file-access.md).
 
 ```
 [rc] session: ready (guard held), original pc=0x24b213c68 sp=0x16b1cae90
@@ -172,31 +174,43 @@ released and the session is over.
 
 ## Choosing a target
 
-- Candidate daemons are resolved by name from the kernproc list in one pass
-  (`rc_proc_scan`): `watchdogd, runningboardd, notifyd, fseventsd, configd,
-  powerd, launchd, backboardd, logd`. From crash process tables, uid 0:
-  watchdogd, configd, powerd, notifyd, fseventsd, runningboardd, launchd;
-  logd is 272; SpringBoard and backboardd are 501.
+The first target was `watchdogd`: its thread[1] delivered the guard in the
+first run. But watchdogd's sandbox refuses `posix_spawn` (`EPERM`, rc44), so
+from rc60 on the target is **launchd (pid 1)** — unsandboxed, found with the
+PID-hash lookup (`rc_proc_find_hash`, pid 1) rather than a name scan.
+
+- Candidate daemons resolved from the kernproc list (`rc_proc_scan`):
+  `watchdogd, runningboardd, notifyd, fseventsd, configd, powerd, launchd,
+  backboardd, logd` (uid 0 except logd 272 and SpringBoard/backboardd 501).
 - Threads come from the task's thread list (`task + 0x50` → `thread + 0x400`
-  back-pointer to the task), validated with the `thread_ro` back-pointer
-  (`thread + 0x410`).
-- **Skip threads whose `ast != 0`.** Both threads that died while the install
-  ran (configd thread 7 in rc30, notifyd thread 4 in rc32) had a pending
-  `ast == 0x40` when picked. Use `ast == 0` threads.
-- The guard is only taken when the thread next returns to userspace. Wait 3 s
-  and then restore the original ast qword if nothing arrived. In the first
-  successful run a logd thread delivered in under a second; logd's thread 0
-  never did.
+  back-pointer), validated by the `thread_ro` back-pointer (`thread + 0x410`).
+- **launchd thread facts (rc60–rc100):**
+  - index 0 never delivers the guard;
+  - index 1 reads `options = 0x1000002` at pick time (all others `0x2`) and
+    is the one that most often times out; a boot usually succeeds on
+    thread 2, 3 or 5;
+  - order used since rc89: skip 0, then 2,3,4,5, and keep 1 last — so a boot
+    with a live thread needs **one** install;
+  - threads up to 6 in the list; `exc_guard = 0x59` on launchd (0x99 on the
+    other daemons).
+- **Skip threads whose `ast != 0`** (pending AST): the threads that died while
+  the install ran had `ast == 0x40` at pick time. The guard is taken with
+  `ast == 0x1000` or `0x80000`; a thread with `ast == 0x1000` and
+  `active == 0` usually never takes it (15 s of waits → timeout).
+- Wait up to 30 s with a per-second re-read of `thread->machine.cpuDatap` and a
+  kick retry (`thread_set_exception_ports` on the thread) — rc70.
 - If the thread dies during the install (`thread_ro` back-pointer reads 0),
   zero the exception-actions slot (+0x30) written into the freed `thread_ro`,
   so the zone's modified-after-free check cannot trip on the next allocation.
-- At most 3 installs per run. After `getuid` on a non-root daemon the session
-  is stopped immediately and the next candidate is tried; on a uid-0 daemon the
-  demo calls `open("/private/var/root", O_RDONLY)`.
 - Before the guard is armed the target's `ARM_MACHINE_THREAD_DISABLE_USER_JOP`
   flag (`thread + 0x100`, bit 0) is set with a max store. Platform tasks
   (SpringBoard) sign exception-reply state with a per-task JOP key; with this
   flag the kernel's state conversion accepts a raw reply state.
+- **One install if possible.** A second install in the same boot is the most
+  common trigger for both the ANE `Kernel data abort` and the watchdog hangs
+  (rc88, rc89). `rc64` therefore restricted to one attempt; `rc76` relaxed it
+  back to three because single-thread boots got stuck in guard timeouts; the
+  rc89 ordering gets the best of both.
 
 ## Watchdog budgets
 
@@ -228,11 +242,44 @@ session was up in <1 s and the calls took a few seconds.
   completes leaves threads queued behind the driver workloop and watchdogd
   panics ~90 s later. Seen in rc30/rc31.
 - **Holding logd past its watchdog budget** (rc29) — see above.
+- **The demo's own `img[0x120]` stack overflow (rc79+ → rc87).** The blit
+  image was declared `uint8_t img[0x120]` but `memcpy(img + 0x120, wtest,
+  …)` and a `0x140` blit both wrote/read 32 bytes past it. Every run died with
+  launchd `initproc exited -- exit reason namespace 2 subcode 0xa` (SIGBUS)
+  right after the session's first call — the kernel backtrace ends
+  `lr: 0x401` on the hijacked thread. Fixed by `img[0x140]` (rc87); the
+  sessions that had no `img` (rc84, rc85) ran fine, which localised it.
+- **SIGTRAP after a held session** (`subcode 0x5`, rc65/66): a session kept
+  held 1.5 s after a spawn kills launchd; restore immediately after the last
+  call (rc67).
+- **Watchdog hangs during the second install** (`watchdog timeout: no checkins
+  from watchdogd in 93/94 s`, panicked task `kernel_task`; or `userspace
+  watchdog timeout: no successful checkins from logd in 180 s`, panicked task
+  `watchdogd`), rc88 ×2 and rc89 ×1: the kernel-stack frame walk of the
+  second install freezes inside the KBULK/ANE store path (last log line is an
+  un-ACKed `write64_max issued`). Mitigation: rc89 thread order.
+- **Reading the thread options word is not diagnostic.** `options 0x8000` /
+  `want=0` vs `0x100008002` / `want=0x2` at `tss:` split dying from surviving
+  runs until rc84: a session with `want=0` on its first call survived and
+  restored. `0x8000` is just `TH_IN_MACH_EXCEPTION` set at delivery; the
+  `0x1…` high word is our own previous kmax write. rc80 (narrow exact clear)
+  and rc82 (pick-time filter) were reverted in rc83.
+- **Spawn of the app's own binary dies with SIGABRT** (rc89–rc93): launchd
+  can spawn system binaries (`/bin/ps` ran, 189 bytes of output) and `access`
+  the app executable, `posix_spawn(self)` returns 0, but the child dies with
+  wait status `0x0006` and produces no dyld output even with
+  `DYLD_PRINT_LIBRARIES=1`. `/usr/lib/dyld …` is `ENOEXEC`, and there is no
+  `launchctl`/`/Library/LaunchDaemons` on 27.2 to bootstrap a real job. See
+  [root-file-access.md](root-file-access.md) §4.
 
 ## Where the code is
 
 In the Terminus demo's `remotecall.m`: `rc_proc_scan`, `rc_tro_of`,
 `rc_install_actions`, `rc_inject_guard`, `rc_target_disable_user_jop`,
 `rc_target_clear_in_mach_exception`, `rc_session_start`, `rc_session_call`,
-`rc_session_stop`, `frankiesl0p_rc_roottest`. Submitted upstream in
+`rc_session_call_data`, `rc_session_stop`, and the probe program in
+`frankiesl0p_rc_roottest` (rc87–rc100: `wtest` open, posix_spawn probes, the
+`/private/var/root` proof write, the Documents bridge, the copy/dirent calls).
+`src/main.m` carries the `rcroot` helper mode and the `rc_ctor_marker`
+constructor for the exec experiments. Submitted upstream in
 [Revealer-team/Terminus#37](https://github.com/Revealer-team/Terminus/pull/37).

@@ -1,0 +1,11 @@
+# /private/var/root as read by the launchd (uid 0) session via __getdirentries64
+# raw: logs/roottest-rc99-rd.bin (312 bytes) — Darwin dirent64: ino@0 seekoff@8 reclen@16 namlen@18 type@20 name@21
+# type: 4=dir 8=file
+ 4         35  32 .
+ 4          2  32 ..
+ 8      18333  40 .aks_allowlist
+ 8      51264  48 .mkb_seshat_health
+ 8   52073854  48 terminus-root-proof.txt
+ 8      64968  40 .aks_migrate
+ 4         36  32 Library
+ 8         46  40 .bootstrapped
